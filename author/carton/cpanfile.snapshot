@@ -629,21 +629,21 @@ DISTRIBUTIONS
       ExtUtils::MakeMaker 0
       Test::More 0.31
       Time::HiRes 0
-  JSON-4.11
-    pathname: I/IS/ISHIGAKI/JSON-4.11.tar.gz
+  JSON-4.12
+    pathname: I/IS/ISHIGAKI/JSON-4.12.tar.gz
     provides:
-      JSON 4.11
-      JSON::Backend::PP 4.11
+      JSON 4.12
+      JSON::Backend::PP 4.12
     requirements:
       ExtUtils::MakeMaker 0
       Scalar::Util 1.08
       Test::More 0.88
-  JSON-PP-4.18
-    pathname: I/IS/ISHIGAKI/JSON-PP-4.18.tar.gz
+  JSON-PP-4.19
+    pathname: I/IS/ISHIGAKI/JSON-PP-4.19.tar.gz
     provides:
-      JSON::PP 4.18
-      JSON::PP::Boolean 4.18
-      JSON::PP::IncrParser 4.18
+      JSON::PP 4.19
+      JSON::PP::Boolean 4.19
+      JSON::PP::IncrParser 4.19
     requirements:
       ExtUtils::MakeMaker 0
       Scalar::Util 1.08

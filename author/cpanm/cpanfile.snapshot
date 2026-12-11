@@ -496,10 +496,10 @@ DISTRIBUTIONS
       Module::Load::Conditional 0.66
       Params::Check 0.07
       Test::More 0
-  File-Path-2.20
-    pathname: J/JK/JKEENAN/File-Path-2.20.tar.gz
+  File-Path-2.21
+    pathname: J/JK/JKEENAN/File-Path-2.21.tar.gz
     provides:
-      File::Path 2.20
+      File::Path 2.21
     requirements:
       Cwd 0
       Exporter 0

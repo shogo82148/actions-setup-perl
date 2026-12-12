@@ -124,10 +124,10 @@ DISTRIBUTIONS
       strict 0
       version 0.88
       warnings 0
-  CPAN-Meta-YAML-0.021
-    pathname: E/ET/ETHER/CPAN-Meta-YAML-0.021.tar.gz
+  CPAN-Meta-YAML-0.022
+    pathname: E/ET/ETHER/CPAN-Meta-YAML-0.022.tar.gz
     provides:
-      CPAN::Meta::YAML 0.021
+      CPAN::Meta::YAML 0.022
     requirements:
       B 0
       Carp 0
@@ -578,10 +578,10 @@ DISTRIBUTIONS
       perl 5.006
       strict 0
       warnings 0
-  HTTP-Tinyish-0.20
-    pathname: M/MI/MIYAGAWA/HTTP-Tinyish-0.20.tar.gz
+  HTTP-Tinyish-0.21
+    pathname: M/MI/MIYAGAWA/HTTP-Tinyish-0.21.tar.gz
     provides:
-      HTTP::Tinyish 0.20
+      HTTP::Tinyish 0.21
       HTTP::Tinyish::Base undef
       HTTP::Tinyish::Curl undef
       HTTP::Tinyish::HTTPTiny undef

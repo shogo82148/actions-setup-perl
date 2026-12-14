@@ -764,10 +764,10 @@ DISTRIBUTIONS
       List::Util 0
       Test::More 0
       version 0.88
-  Module-Load-0.38
-    pathname: B/BI/BINGOS/Module-Load-0.38.tar.gz
+  Module-Load-0.40
+    pathname: B/BI/BINGOS/Module-Load-0.40.tar.gz
     provides:
-      Module::Load 0.38
+      Module::Load 0.40
     requirements:
       ExtUtils::MakeMaker 0
       Test::More 0.94

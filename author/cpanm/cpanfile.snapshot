@@ -200,10 +200,10 @@ DISTRIBUTIONS
       perl 5.006
       strict 0
       warnings 0
-  Clone-0.51
-    pathname: A/AT/ATOOMIC/Clone-0.51.tar.gz
+  Clone-0.52
+    pathname: A/AT/ATOOMIC/Clone-0.52.tar.gz
     provides:
-      Clone 0.51
+      Clone 0.52
     requirements:
       ExtUtils::MakeMaker 0
   Devel-GlobalDestruction-0.14

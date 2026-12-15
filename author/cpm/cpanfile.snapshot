@@ -134,10 +134,10 @@ DISTRIBUTIONS
       ExtUtils::MakeMaker 0
       Scalar::Util 0
       perl 5.006
-  Clone-0.51
-    pathname: A/AT/ATOOMIC/Clone-0.51.tar.gz
+  Clone-0.52
+    pathname: A/AT/ATOOMIC/Clone-0.52.tar.gz
     provides:
-      Clone 0.51
+      Clone 0.52
     requirements:
       ExtUtils::MakeMaker 0
   Command-Runner-v1.0.0

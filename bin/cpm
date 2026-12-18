@@ -537,6 +537,228 @@ $fatpacked{"Parallel/Pipes/App.pm"} = '#line '.(1+__LINE__).' "'.__FILE__."\"\n"
   package Parallel::Pipes::App v1.0.0;use v5.24;use warnings;use experimental qw(lexical_subs signatures);use Parallel::Pipes;sub _min ($x,$y){$x < $y ? $x : $y}sub run ($class,%argv){my$work=$argv{work}or die "need 'work' argument\n";my$num=$argv{num}or die "need 'num' argument\n";my$tasks=$argv{tasks}or die "need 'tasks' argument\n";my$before_work=$argv{before_work};my$after_work=$argv{after_work};my$init_work=$argv{init_work};my$idle_tick=$argv{idle_tick};my$idle_work=$argv{idle_work};my$pipes=Parallel::Pipes->new($num,$work,$idle_tick ? {idle_tick=>$idle_tick,idle_work=>$idle_work }: (),);$init_work->($pipes)if$init_work;while (1){my@ready=$pipes->is_ready;if (my@written=grep {$_->is_written}@ready){for my$written (@written){my$result=$written->read;$after_work->($result,$written)if$after_work}}if ($tasks->@*){my$min=_min$tasks->$#*,$#ready;for my$i (0 .. $min){my$task=shift$tasks->@*;$before_work->($task,$ready[$i])if$before_work;$ready[$i]->write($task)}}else {if (@ready==$num){last}else {if (my@written=$pipes->is_written){my@ready=$pipes->is_ready(@written);for my$written (@ready){my$result=$written->read;$after_work->($result,$written)if$after_work}}else {die "unexpected"}}}}$pipes->close;1}sub map ($class,%argv){my$orig_num=$argv{num}or die "need 'num' argument\n";my$orig_tasks=$argv{tasks}or die "need 'tasks' argument\n";my$orig_work=$argv{work}or die "need 'work' argument\n";my@task=map {[$_,$orig_tasks->[$_]]}0..$orig_tasks->$#*;my$work=sub ($item){my ($index,$task)=$item->@*;my$result=$orig_work->($task);[$index,$result]};my@result;my$after_work=sub ($item,@){my ($index,$result)=$item->@*;$result[$index]=$result};$class->run(num=>$orig_num,work=>$work,tasks=>\@task,after_work=>$after_work);@result}1;
 PARALLEL_PIPES_APP
 
+$fatpacked{"Params/SomeUtil.pm"} = '#line '.(1+__LINE__).' "'.__FILE__."\"\n".<<'PARAMS_SOMEUTIL';
+  package Params::SomeUtil;use 5.00503;use strict;require overload;require Exporter;require Scalar::Util;require DynaLoader;use vars qw{$VERSION @ISA @EXPORT_OK %EXPORT_TAGS};$VERSION='1.12';@ISA=qw{Exporter DynaLoader};@EXPORT_OK=qw{_STRING _IDENTIFIER _CLASS _CLASSISA _SUBCLASS _DRIVER _CLASSDOES _NUMBER _POSINT _NONNEGINT _SCALAR _SCALAR0 _ARRAY _ARRAY0 _ARRAYLIKE _HASH _HASH0 _HASHLIKE _CODE _CODELIKE _INVOCANT _REGEX _INSTANCE _INSTANCEDOES _SET _SET0 _HANDLE};%EXPORT_TAGS=(ALL=>\@EXPORT_OK);eval {local$ENV{PERL_DL_NONLAZY}=0 if$ENV{PERL_DL_NONLAZY};bootstrap Params::SomeUtil$VERSION;1}unless$ENV{PERL_PARAMS_UTIL_PP}|| $ENV{PERL_PARAMS_SOMEUTIL_PP};my$SU=eval "$Scalar::Util::VERSION" || 0;if ($SU >= 1.18){Scalar::Util->import('looks_like_number')}else {eval <<'END_PERL'}eval <<'END_PERL' unless defined&_STRING;eval <<'END_PERL' unless defined&_IDENTIFIER;eval <<'END_PERL' unless defined&_CLASS;eval <<'END_PERL' unless defined&_CLASSISA;eval <<'END_PERL' unless defined&_CLASSDOES;eval <<'END_PERL' unless defined&_SUBCLASS;eval <<'END_PERL' unless defined&_NUMBER;eval <<'END_PERL' unless defined&_POSINT;eval <<'END_PERL' unless defined&_NONNEGINT;eval <<'END_PERL' unless defined&_SCALAR;eval <<'END_PERL' unless defined&_SCALAR0;eval <<'END_PERL' unless defined&_ARRAY;eval <<'END_PERL' unless defined&_ARRAY0;eval <<'END_PERL' unless defined&_ARRAYLIKE;eval <<'END_PERL' unless defined&_HASH;eval <<'END_PERL' unless defined&_HASH0;eval <<'END_PERL' unless defined&_HASHLIKE;eval <<'END_PERL' unless defined&_CODE;eval <<'END_PERL' unless defined&_CODELIKE;eval <<'END_PERL' unless defined&_INVOCANT;eval <<'END_PERL' unless defined&_INSTANCE;eval <<'END_PERL' unless defined&_INSTANCEDOES;eval <<'END_PERL' unless defined&_REGEX;eval <<'END_PERL' unless defined&_SET;eval <<'END_PERL' unless defined&_SET0;eval <<'END_PERL' unless defined&_HANDLE;eval <<'END_PERL' unless defined&_DRIVER;sub _alt_hook {package Params::Util;our@EXPORT_OK=@Params::SomeUtil::EXPORT_OK;our@ISA=@Params::SomeUtil::ISA;our%EXPORT_TAGS=%Params::SomeUtil::EXPORT_TAGS;our$VERSION=1.07;for my$sub (@EXPORT_OK){no strict 'refs';*{$sub}=\&{"Params::SomeUtil::$sub"}}}1;
+  sub looks_like_number {
+  	local $_ = shift;
+  
+  	# checks from perlfaq4
+  	return 0 if !defined($_);
+  	if (ref($_)) {
+  		return overload::Overloaded($_) ? defined(0 + $_) : 0;
+  	}
+  	return 1 if (/^[+-]?[0-9]+$/); # is a +/- integer
+  	return 1 if (/^([+-]?)(?=[0-9]|\.[0-9])[0-9]*(\.[0-9]*)?([Ee]([+-]?[0-9]+))?$/); # a C float
+  	return 1 if ($] >= 5.008 and /^(Inf(inity)?|NaN)$/i) or ($] >= 5.006001 and /^Inf$/i);
+  
+  	0;
+  }
+  END_PERL
+  sub _STRING ($) {
+  	# Unlike _IDENTIFIER/_CLASS/_POSINT/etc (rt#81276), this does not
+  	# copy $_[0] to a lexical first. Those needed the copy because a
+  	# capture-less regex match against an aliased $1 clears $1 (and
+  	# thus $_[0]) as a side effect. length() performs no match/mutation,
+  	# so $_[0] is safe to use directly here even when passed $1.
+  	(defined $_[0] and ! ref $_[0] and length($_[0])) ? $_[0] : undef;
+  }
+  END_PERL
+  sub _IDENTIFIER ($) {
+  	my $arg = shift;
+  	(defined $arg and ! ref $arg and $arg =~ m/^[^\W\d]\w*\z/s) ? $arg : undef;
+  }
+  END_PERL
+  sub _CLASS ($) {
+  	my $arg = shift;
+  	(defined $arg and ! ref $arg and $arg =~ m/^[^\W\d]\w*(?:::\w+)*\z/s) ? $arg : undef;
+  }
+  END_PERL
+  sub _CLASSISA ($$) {
+  	my($string, $class) = @_;
+  	(defined $string and ! ref $string and $string =~ m/^[^\W\d]\w*(?:::\w+)*\z/s and $string->isa($class)) ? $string : undef;
+  }
+  END_PERL
+  sub _CLASSDOES ($$) {
+          my($string, $role) = @_;
+  	(defined $string and ! ref $string and $string =~ m/^[^\W\d]\w*(?:::\w+)*\z/s and $string->DOES($role)) ? $string : undef;
+  }
+  END_PERL
+  sub _SUBCLASS ($$) {
+  	my($string, $class) = @_;
+  	(defined $string and ! ref $string and $string =~ m/^[^\W\d]\w*(?:::\w+)*\z/s and $string ne $class and $string->isa($class)) ? $string : undef;
+  }
+  END_PERL
+  sub _NUMBER ($) {
+  	# Unlike _IDENTIFIER/_CLASS/_POSINT/etc (rt#81276), this does not
+  	# copy $_[0] to a lexical first. Those needed the copy because a
+  	# capture-less regex match against an aliased $1 clears $1 (and
+  	# thus $_[0]) as a side effect. looks_like_number() is not a regex
+  	# match, so $_[0] is safe to use directly here even when passed $1.
+  	( defined $_[0] and ! ref $_[0] and looks_like_number($_[0]) )
+  	? $_[0]
+  	: undef;
+  }
+  END_PERL
+  sub _POSINT ($) {
+  	my $arg = shift;
+  	(defined $arg and ! ref $arg and $arg =~ m/^[1-9]\d*$/) ? $arg : undef;
+  }
+  END_PERL
+  sub _NONNEGINT ($) {
+  	my $arg = shift;
+  	(defined $arg and ! ref $arg and $arg =~ m/^(?:0|[1-9]\d*)$/) ? $arg : undef;
+  }
+  END_PERL
+  sub _SCALAR ($) {
+  	(ref $_[0] eq 'SCALAR' and defined ${$_[0]} and ${$_[0]} ne '') ? $_[0] : undef;
+  }
+  END_PERL
+  sub _SCALAR0 ($) {
+  	ref $_[0] eq 'SCALAR' ? $_[0] : undef;
+  }
+  END_PERL
+  sub _ARRAY ($) {
+  	(ref $_[0] eq 'ARRAY' and @{$_[0]}) ? $_[0] : undef;
+  }
+  END_PERL
+  sub _ARRAY0 ($) {
+  	ref $_[0] eq 'ARRAY' ? $_[0] : undef;
+  }
+  END_PERL
+  sub _ARRAYLIKE {
+  	(defined $_[0] and ref $_[0] and (
+  		(Scalar::Util::reftype($_[0]) eq 'ARRAY')
+  		or
+  		overload::Method($_[0], '@{}')
+  	)) ? $_[0] : undef;
+  }
+  END_PERL
+  sub _HASH ($) {
+  	(ref $_[0] eq 'HASH' and scalar %{$_[0]}) ? $_[0] : undef;
+  }
+  END_PERL
+  sub _HASH0 ($) {
+  	ref $_[0] eq 'HASH' ? $_[0] : undef;
+  }
+  END_PERL
+  sub _HASHLIKE {
+  	(defined $_[0] and ref $_[0] and (
+  		(Scalar::Util::reftype($_[0]) eq 'HASH')
+  		or
+  		overload::Method($_[0], '%{}')
+  	)) ? $_[0] : undef;
+  }
+  END_PERL
+  sub _CODE ($) {
+  	ref $_[0] eq 'CODE' ? $_[0] : undef;
+  }
+  END_PERL
+  sub _CODELIKE($) {
+  	(
+  		(Scalar::Util::reftype($_[0])||'') eq 'CODE'
+  		or
+  		Scalar::Util::blessed($_[0]) and overload::Method($_[0],'&{}')
+  	)
+  	? $_[0] : undef;
+  }
+  END_PERL
+  sub _INVOCANT($) {
+  	(defined $_[0] and
+  		(defined Scalar::Util::blessed($_[0])
+  		or      
+  		# We used to check for stash definedness, but any class-like name is a
+  		# valid invocant for UNIVERSAL methods, so we stopped. -- rjbs, 2006-07-02
+  		Params::SomeUtil::_CLASS($_[0]))
+  	) ? $_[0] : undef;
+  }
+  END_PERL
+  sub _INSTANCE ($$) {
+  	(Scalar::Util::blessed($_[0]) and $_[0]->isa($_[1])) ? $_[0] : undef;
+  }
+  END_PERL
+  sub _INSTANCEDOES ($$) {
+  	(Scalar::Util::blessed($_[0]) and $_[0]->DOES($_[1])) ? $_[0] : undef;
+  }
+  END_PERL
+  sub _REGEX ($) {
+  	(defined $_[0] and 'Regexp' eq ref($_[0])) ? $_[0] : undef;
+  }
+  END_PERL
+  sub _SET ($$) {
+  	my $set = shift;
+  	_ARRAY($set) or return undef;
+  	foreach my $item ( @$set ) {
+  		_INSTANCE($item,$_[0]) or return undef;
+  	}
+  	$set;
+  }
+  END_PERL
+  sub _SET0 ($$) {
+  	my $set = shift;
+  	_ARRAY0($set) or return undef;
+  	foreach my $item ( @$set ) {
+  		_INSTANCE($item,$_[0]) or return undef;
+  	}
+  	$set;
+  }
+  END_PERL
+  sub _HANDLE {
+  	my $it = shift;
+  
+  	# It has to be defined, of course
+  	unless ( defined $it ) {
+  		return undef;
+  	}
+  
+  	# Normal globs are considered to be file handles
+  	if ( ref $it eq 'GLOB' ) {
+  		return $it;
+  	}
+  
+  	# Check for a normal tied filehandle
+  	# Side Note: 5.5.4's tied() and can() doesn't like getting undef
+  	if ( tied($it) and tied($it)->can('TIEHANDLE') ) {
+  		return $it;
+  	}
+  
+  	# There are no other non-object handles that we support
+  	unless ( Scalar::Util::blessed($it) ) {
+  		return undef;
+  	}
+  
+  	# Check for a common base classes for conventional IO::Handle object
+  	if ( $it->isa('IO::Handle') ) {
+  		return $it;
+  	}
+  
+  
+  	# Check for tied file handles using Tie::Handle
+  	if ( $it->isa('Tie::Handle') ) {
+  		return $it;
+  	}
+  
+  	# IO::Scalar is not a proper seekable, but it is valid is a
+  	# regular file handle
+  	if ( $it->isa('IO::Scalar') ) {
+  		return $it;
+  	}
+  
+  	# Yet another special case for IO::String, which refuses (for now
+  	# anyway) to become a subclass of IO::Handle.
+  	if ( $it->isa('IO::String') ) {
+  		return $it;
+  	}
+  
+  	# This is not any sort of object we know about
+  	return undef;
+  }
+  END_PERL
+  sub _DRIVER ($$) {
+  	(defined _CLASS($_[0]) and eval "require $_[0];" and ! $@ and $_[0]->isa($_[1]) and $_[0] ne $_[1]) ? $_[0] : undef;
+  }
+  END_PERL
+PARAMS_SOMEUTIL
+
 $fatpacked{"Parse/LocalDistribution.pm"} = '#line '.(1+__LINE__).' "'.__FILE__."\"\n".<<'PARSE_LOCALDISTRIBUTION';
   package Parse::LocalDistribution;use strict;use warnings;use Parse::PMFile;use List::Util ();use Parse::CPAN::Meta ();use File::Spec;use File::Find;use Cwd ();our$VERSION='0.21';sub new {my ($class,$root,$opts)=@_;if (ref$root eq ref {}&&!$opts){$opts=$root;$root=undef}$opts ||= {};$opts->{DISTROOT}=$root;bless$opts,$class}sub parse {my ($self,$root)=@_;if ($root){$self->{DISTROOT}=$root}elsif (!$self->{DISTROOT}){$self->{DISTROOT}=Cwd::cwd()}$self->{DIST}=$self->{DISTROOT};$self->_read_dist;$self->_extract_meta;$self->_examine_pms}sub _read_dist {my$self=shift;my(@manifind)=$self->_find_files;my$manifound=@manifind;$self->{MANIFOUND}=\@manifind;my$dist=$self->{DIST};unless (@manifind){$self->_verbose(1,"NO FILES! in dist $dist?");return}$self->_verbose(1,"Found $manifound files in dist $dist, first $manifind[0]\n")}sub _extract_meta {my$self=shift;return if$self->{META_CONTENT};my$dist=$self->{DIST};my@manifind=@{$self->{MANIFOUND}};my$json=List::Util::reduce {length$a < length$b ? $a : $b}grep!m|/t/|,grep m|/META\.json$|,@manifind;my$yaml=List::Util::reduce {length$a < length$b ? $a : $b}grep!m|/t/|,grep m|/META\.yml$|,@manifind;if ($json && $yaml && length($json)> length($yaml)+ 1){$json=''}unless ($json || $yaml){$self->{METAFILE}="No META.yml or META.json found";$self->_verbose(1,"No META.yml or META.json in $dist");return}for my$metafile ($json || $yaml){my$metafile_abs=File::Spec->catfile($self->{DISTROOT},$metafile);$metafile_abs =~ s|\\|/|g;if (-l $metafile_abs){my$err="found $metafile but it was a symlink, ignoring";$self->{METAFILE}=$err}elsif (-s $metafile_abs){$self->{METAFILE}=$metafile;my$ok=eval {$self->{META_CONTENT}=Parse::CPAN::Meta->load_file($metafile_abs);1};unless ($ok){$self->_verbose(1,"Error while parsing $metafile: $@");$self->{META_CONTENT}={};$self->{METAFILE}="$metafile found but error " ."encountered while loading: $@"}}else {$self->{METAFILE}="Empty $metafile found, ignoring\n"}}}sub _examine_pms {my$self=shift;my$dist=$self->{DIST};my$pmfiles=$self->_filter_pms;my($meta,$provides,$indexing_method);if (my$version_from_meta_ok=$self->_version_from_meta_ok){$meta=$self->{META_CONTENT};$provides=$meta->{provides};if ($provides && "HASH" eq ref$provides){$indexing_method='_index_by_meta'}}if (!$indexing_method && @$pmfiles){$indexing_method='_index_by_files'}if ($indexing_method){return$self->$indexing_method($pmfiles,$provides)}return {}}sub _index_by_files {my ($self,$pmfiles,$provides)=@_;my$dist=$self->{DIST};my%result;my$parser=Parse::PMFile->new($self->{META_CONTENT},$self);for my$pmfile (@$pmfiles){my$pmfile_abs=File::Spec->catfile($self->{DISTROOT},$pmfile);$pmfile_abs =~ s|\\|/|g;if ($pmfile_abs =~ m|/blib/|){$self->_verbose(1,"Still a blib directory detected:
           dist[$dist]pmfile[$pmfile]

@@ -43,7 +43,7 @@ jobs:
         uses: shogo82148/actions-github-app-token@v1.3.4
 
       - name: commit
-        uses: shogo82148/actions-commit-and-create-pr@v1.1.4
+        uses: shogo82148/actions-commit-and-create-pr@v1.2.0
         with:
           github-token: ${{ steps.generate_token.outputs.token }}
           head-branch-prefix: "auto-update/cpanm-"

@@ -2048,6 +2048,228 @@ $fatpacked{"Params/Check.pm"} = '#line '.(1+__LINE__).' "'.__FILE__."\"\n".<<'PA
   package Params::Check;use strict;use Carp qw[carp croak];use Locale::Maketext::Simple Style=>'gettext';BEGIN {use Exporter ();use vars qw[@ISA $VERSION @EXPORT_OK $VERBOSE $ALLOW_UNKNOWN $STRICT_TYPE $STRIP_LEADING_DASHES $NO_DUPLICATES $PRESERVE_CASE $ONLY_ALLOW_DEFINED $WARNINGS_FATAL $SANITY_CHECK_TEMPLATE $CALLER_DEPTH $_ERROR_STRING];@ISA=qw[Exporter];@EXPORT_OK=qw[check allow last_error];$VERSION='0.38';$VERBOSE=$^W ? 1 : 0;$NO_DUPLICATES=0;$STRIP_LEADING_DASHES=0;$STRICT_TYPE=0;$ALLOW_UNKNOWN=0;$PRESERVE_CASE=0;$ONLY_ALLOW_DEFINED=0;$SANITY_CHECK_TEMPLATE=1;$WARNINGS_FATAL=0;$CALLER_DEPTH=0}my%known_keys=map {$_=>1}qw|required allow default strict_type no_override store defined|;sub check {my ($utmpl,$href,$verbose)=@_;_clear_error();if (!$utmpl or!$href){_store_error(loc('check() expects two arguments'));return unless$WARNINGS_FATAL;croak(__PACKAGE__->last_error)}$verbose ||= $VERBOSE || 0;my$args;if($PRESERVE_CASE and!$STRIP_LEADING_DASHES){$args=$href}else {for my$key (keys %$href){my$org=$key;$key=lc$key unless$PRESERVE_CASE;$key =~ s/^-// if$STRIP_LEADING_DASHES;$args->{$key}=$href->{$org}}}my%defs;my@want_store;my$fail;for my$key (keys %$utmpl){my$tmpl=$utmpl->{$key};if($tmpl->{'required'}and not exists$args->{$key}){_store_error(loc(q|Required option '%1' is not provided for %2 by %3|,$key,_who_was_it(),_who_was_it(1)),$verbose);$fail++;next}$defs{$key}=$tmpl->{'default'}if exists$tmpl->{'default'};if($SANITY_CHECK_TEMPLATE){map {_store_error(loc(q|Template type '%1' not supported [at key '%2']|,$_,$key),1,0)}grep {not $known_keys{$_}}keys %$tmpl;if (exists$tmpl->{'store'}){_store_error(loc(q|Store variable for '%1' is not a reference!|,$key),1,0)unless ref$tmpl->{'store'}}}push@want_store,$key if$tmpl->{'store'}}return if$fail;my$wrong;my$warned;for my$key (keys %$args){my$arg=$args->{$key};unless($utmpl->{$key}){if($ALLOW_UNKNOWN){$defs{$key}=$arg}else {_store_error(loc("Key '%1' is not a valid key for %2 provided by %3",$key,_who_was_it(),_who_was_it(1)),$verbose);$warned ||= 1}next}my%tmpl=%{$utmpl->{$key}};if($tmpl{'no_override'}){_store_error(loc(q[You are not allowed to override key '%1'].q[for %2 from %3],$key,_who_was_it(),_who_was_it(1)),$verbose);$warned ||= 1;next}if(($tmpl{'defined'}|| $ONLY_ALLOW_DEFINED)and not defined$arg){_store_error(loc(q|Key '%1' must be defined when passed|,$key),$verbose);$wrong ||= 1;next}if(($tmpl{'strict_type'}|| $STRICT_TYPE)and (ref$arg ne ref$tmpl{'default'})){_store_error(loc(q|Key '%1' needs to be of type '%2'|,$key,ref$tmpl{'default'}|| 'SCALAR'),$verbose);$wrong ||= 1;next}if(exists$tmpl{'allow'}and not do {local$_ERROR_STRING;allow($arg,$tmpl{'allow'})}){_store_error(loc(q|Key '%1' (%2) is of invalid type for '%3' |.q|provided by %4|,$key,"$arg",_who_was_it(),_who_was_it(1)),$verbose);$wrong ||= 1;next}$defs{$key}=$arg}croak(__PACKAGE__->last_error)if ($wrong || $warned)&& $WARNINGS_FATAL;return if$wrong;for my$key (@want_store){next unless exists$defs{$key};my$ref=$utmpl->{$key}{'store'};$$ref=$NO_DUPLICATES ? delete$defs{$key}: $defs{$key}}return \%defs}sub allow {if(ref $_[1]eq 'Regexp'){local $^W;return if $_[0]!~ /$_[1]/}elsif (ref $_[1]eq 'CODE'){return unless $_[1]->($_[0])}elsif (ref $_[1]eq 'ARRAY'){for (@{$_[1]}){return 1 if allow($_[0],$_)}return}else {return unless _safe_eq($_[0],$_[1])}return 1}sub _safe_eq {return defined($_[0])&& defined($_[1])? $_[0]eq $_[1]: defined($_[0])eq defined($_[1])}sub _who_was_it {my$level=$_[0]|| 0;return (caller(2 + $CALLER_DEPTH + $level))[3]|| 'ANON'}{$_ERROR_STRING='';sub _store_error {my($err,$verbose,$offset)=@_[0..2];$verbose ||= 0;$offset ||= 0;my$level=1 + $offset;local$Carp::CarpLevel=$level;carp$err if$verbose;$_ERROR_STRING .= $err ."\n"}sub _clear_error {$_ERROR_STRING=''}sub last_error {$_ERROR_STRING}}1;
 PARAMS_CHECK
 
+$fatpacked{"Params/SomeUtil.pm"} = '#line '.(1+__LINE__).' "'.__FILE__."\"\n".<<'PARAMS_SOMEUTIL';
+  package Params::SomeUtil;use 5.00503;use strict;require overload;require Exporter;require Scalar::Util;require DynaLoader;use vars qw{$VERSION @ISA @EXPORT_OK %EXPORT_TAGS};$VERSION='1.12';@ISA=qw{Exporter DynaLoader};@EXPORT_OK=qw{_STRING _IDENTIFIER _CLASS _CLASSISA _SUBCLASS _DRIVER _CLASSDOES _NUMBER _POSINT _NONNEGINT _SCALAR _SCALAR0 _ARRAY _ARRAY0 _ARRAYLIKE _HASH _HASH0 _HASHLIKE _CODE _CODELIKE _INVOCANT _REGEX _INSTANCE _INSTANCEDOES _SET _SET0 _HANDLE};%EXPORT_TAGS=(ALL=>\@EXPORT_OK);eval {local$ENV{PERL_DL_NONLAZY}=0 if$ENV{PERL_DL_NONLAZY};bootstrap Params::SomeUtil$VERSION;1}unless$ENV{PERL_PARAMS_UTIL_PP}|| $ENV{PERL_PARAMS_SOMEUTIL_PP};my$SU=eval "$Scalar::Util::VERSION" || 0;if ($SU >= 1.18){Scalar::Util->import('looks_like_number')}else {eval <<'END_PERL'}eval <<'END_PERL' unless defined&_STRING;eval <<'END_PERL' unless defined&_IDENTIFIER;eval <<'END_PERL' unless defined&_CLASS;eval <<'END_PERL' unless defined&_CLASSISA;eval <<'END_PERL' unless defined&_CLASSDOES;eval <<'END_PERL' unless defined&_SUBCLASS;eval <<'END_PERL' unless defined&_NUMBER;eval <<'END_PERL' unless defined&_POSINT;eval <<'END_PERL' unless defined&_NONNEGINT;eval <<'END_PERL' unless defined&_SCALAR;eval <<'END_PERL' unless defined&_SCALAR0;eval <<'END_PERL' unless defined&_ARRAY;eval <<'END_PERL' unless defined&_ARRAY0;eval <<'END_PERL' unless defined&_ARRAYLIKE;eval <<'END_PERL' unless defined&_HASH;eval <<'END_PERL' unless defined&_HASH0;eval <<'END_PERL' unless defined&_HASHLIKE;eval <<'END_PERL' unless defined&_CODE;eval <<'END_PERL' unless defined&_CODELIKE;eval <<'END_PERL' unless defined&_INVOCANT;eval <<'END_PERL' unless defined&_INSTANCE;eval <<'END_PERL' unless defined&_INSTANCEDOES;eval <<'END_PERL' unless defined&_REGEX;eval <<'END_PERL' unless defined&_SET;eval <<'END_PERL' unless defined&_SET0;eval <<'END_PERL' unless defined&_HANDLE;eval <<'END_PERL' unless defined&_DRIVER;sub _alt_hook {package Params::Util;our@EXPORT_OK=@Params::SomeUtil::EXPORT_OK;our@ISA=@Params::SomeUtil::ISA;our%EXPORT_TAGS=%Params::SomeUtil::EXPORT_TAGS;our$VERSION=1.07;for my$sub (@EXPORT_OK){no strict 'refs';*{$sub}=\&{"Params::SomeUtil::$sub"}}}1;
+  sub looks_like_number {
+  	local $_ = shift;
+  
+  	# checks from perlfaq4
+  	return 0 if !defined($_);
+  	if (ref($_)) {
+  		return overload::Overloaded($_) ? defined(0 + $_) : 0;
+  	}
+  	return 1 if (/^[+-]?[0-9]+$/); # is a +/- integer
+  	return 1 if (/^([+-]?)(?=[0-9]|\.[0-9])[0-9]*(\.[0-9]*)?([Ee]([+-]?[0-9]+))?$/); # a C float
+  	return 1 if ($] >= 5.008 and /^(Inf(inity)?|NaN)$/i) or ($] >= 5.006001 and /^Inf$/i);
+  
+  	0;
+  }
+  END_PERL
+  sub _STRING ($) {
+  	# Unlike _IDENTIFIER/_CLASS/_POSINT/etc (rt#81276), this does not
+  	# copy $_[0] to a lexical first. Those needed the copy because a
+  	# capture-less regex match against an aliased $1 clears $1 (and
+  	# thus $_[0]) as a side effect. length() performs no match/mutation,
+  	# so $_[0] is safe to use directly here even when passed $1.
+  	(defined $_[0] and ! ref $_[0] and length($_[0])) ? $_[0] : undef;
+  }
+  END_PERL
+  sub _IDENTIFIER ($) {
+  	my $arg = shift;
+  	(defined $arg and ! ref $arg and $arg =~ m/^[^\W\d]\w*\z/s) ? $arg : undef;
+  }
+  END_PERL
+  sub _CLASS ($) {
+  	my $arg = shift;
+  	(defined $arg and ! ref $arg and $arg =~ m/^[^\W\d]\w*(?:::\w+)*\z/s) ? $arg : undef;
+  }
+  END_PERL
+  sub _CLASSISA ($$) {
+  	my($string, $class) = @_;
+  	(defined $string and ! ref $string and $string =~ m/^[^\W\d]\w*(?:::\w+)*\z/s and $string->isa($class)) ? $string : undef;
+  }
+  END_PERL
+  sub _CLASSDOES ($$) {
+          my($string, $role) = @_;
+  	(defined $string and ! ref $string and $string =~ m/^[^\W\d]\w*(?:::\w+)*\z/s and $string->DOES($role)) ? $string : undef;
+  }
+  END_PERL
+  sub _SUBCLASS ($$) {
+  	my($string, $class) = @_;
+  	(defined $string and ! ref $string and $string =~ m/^[^\W\d]\w*(?:::\w+)*\z/s and $string ne $class and $string->isa($class)) ? $string : undef;
+  }
+  END_PERL
+  sub _NUMBER ($) {
+  	# Unlike _IDENTIFIER/_CLASS/_POSINT/etc (rt#81276), this does not
+  	# copy $_[0] to a lexical first. Those needed the copy because a
+  	# capture-less regex match against an aliased $1 clears $1 (and
+  	# thus $_[0]) as a side effect. looks_like_number() is not a regex
+  	# match, so $_[0] is safe to use directly here even when passed $1.
+  	( defined $_[0] and ! ref $_[0] and looks_like_number($_[0]) )
+  	? $_[0]
+  	: undef;
+  }
+  END_PERL
+  sub _POSINT ($) {
+  	my $arg = shift;
+  	(defined $arg and ! ref $arg and $arg =~ m/^[1-9]\d*$/) ? $arg : undef;
+  }
+  END_PERL
+  sub _NONNEGINT ($) {
+  	my $arg = shift;
+  	(defined $arg and ! ref $arg and $arg =~ m/^(?:0|[1-9]\d*)$/) ? $arg : undef;
+  }
+  END_PERL
+  sub _SCALAR ($) {
+  	(ref $_[0] eq 'SCALAR' and defined ${$_[0]} and ${$_[0]} ne '') ? $_[0] : undef;
+  }
+  END_PERL
+  sub _SCALAR0 ($) {
+  	ref $_[0] eq 'SCALAR' ? $_[0] : undef;
+  }
+  END_PERL
+  sub _ARRAY ($) {
+  	(ref $_[0] eq 'ARRAY' and @{$_[0]}) ? $_[0] : undef;
+  }
+  END_PERL
+  sub _ARRAY0 ($) {
+  	ref $_[0] eq 'ARRAY' ? $_[0] : undef;
+  }
+  END_PERL
+  sub _ARRAYLIKE {
+  	(defined $_[0] and ref $_[0] and (
+  		(Scalar::Util::reftype($_[0]) eq 'ARRAY')
+  		or
+  		overload::Method($_[0], '@{}')
+  	)) ? $_[0] : undef;
+  }
+  END_PERL
+  sub _HASH ($) {
+  	(ref $_[0] eq 'HASH' and scalar %{$_[0]}) ? $_[0] : undef;
+  }
+  END_PERL
+  sub _HASH0 ($) {
+  	ref $_[0] eq 'HASH' ? $_[0] : undef;
+  }
+  END_PERL
+  sub _HASHLIKE {
+  	(defined $_[0] and ref $_[0] and (
+  		(Scalar::Util::reftype($_[0]) eq 'HASH')
+  		or
+  		overload::Method($_[0], '%{}')
+  	)) ? $_[0] : undef;
+  }
+  END_PERL
+  sub _CODE ($) {
+  	ref $_[0] eq 'CODE' ? $_[0] : undef;
+  }
+  END_PERL
+  sub _CODELIKE($) {
+  	(
+  		(Scalar::Util::reftype($_[0])||'') eq 'CODE'
+  		or
+  		Scalar::Util::blessed($_[0]) and overload::Method($_[0],'&{}')
+  	)
+  	? $_[0] : undef;
+  }
+  END_PERL
+  sub _INVOCANT($) {
+  	(defined $_[0] and
+  		(defined Scalar::Util::blessed($_[0])
+  		or      
+  		# We used to check for stash definedness, but any class-like name is a
+  		# valid invocant for UNIVERSAL methods, so we stopped. -- rjbs, 2006-07-02
+  		Params::SomeUtil::_CLASS($_[0]))
+  	) ? $_[0] : undef;
+  }
+  END_PERL
+  sub _INSTANCE ($$) {
+  	(Scalar::Util::blessed($_[0]) and $_[0]->isa($_[1])) ? $_[0] : undef;
+  }
+  END_PERL
+  sub _INSTANCEDOES ($$) {
+  	(Scalar::Util::blessed($_[0]) and $_[0]->DOES($_[1])) ? $_[0] : undef;
+  }
+  END_PERL
+  sub _REGEX ($) {
+  	(defined $_[0] and 'Regexp' eq ref($_[0])) ? $_[0] : undef;
+  }
+  END_PERL
+  sub _SET ($$) {
+  	my $set = shift;
+  	_ARRAY($set) or return undef;
+  	foreach my $item ( @$set ) {
+  		_INSTANCE($item,$_[0]) or return undef;
+  	}
+  	$set;
+  }
+  END_PERL
+  sub _SET0 ($$) {
+  	my $set = shift;
+  	_ARRAY0($set) or return undef;
+  	foreach my $item ( @$set ) {
+  		_INSTANCE($item,$_[0]) or return undef;
+  	}
+  	$set;
+  }
+  END_PERL
+  sub _HANDLE {
+  	my $it = shift;
+  
+  	# It has to be defined, of course
+  	unless ( defined $it ) {
+  		return undef;
+  	}
+  
+  	# Normal globs are considered to be file handles
+  	if ( ref $it eq 'GLOB' ) {
+  		return $it;
+  	}
+  
+  	# Check for a normal tied filehandle
+  	# Side Note: 5.5.4's tied() and can() doesn't like getting undef
+  	if ( tied($it) and tied($it)->can('TIEHANDLE') ) {
+  		return $it;
+  	}
+  
+  	# There are no other non-object handles that we support
+  	unless ( Scalar::Util::blessed($it) ) {
+  		return undef;
+  	}
+  
+  	# Check for a common base classes for conventional IO::Handle object
+  	if ( $it->isa('IO::Handle') ) {
+  		return $it;
+  	}
+  
+  
+  	# Check for tied file handles using Tie::Handle
+  	if ( $it->isa('Tie::Handle') ) {
+  		return $it;
+  	}
+  
+  	# IO::Scalar is not a proper seekable, but it is valid is a
+  	# regular file handle
+  	if ( $it->isa('IO::Scalar') ) {
+  		return $it;
+  	}
+  
+  	# Yet another special case for IO::String, which refuses (for now
+  	# anyway) to become a subclass of IO::Handle.
+  	if ( $it->isa('IO::String') ) {
+  		return $it;
+  	}
+  
+  	# This is not any sort of object we know about
+  	return undef;
+  }
+  END_PERL
+  sub _DRIVER ($$) {
+  	(defined _CLASS($_[0]) and eval "require $_[0];" and ! $@ and $_[0]->isa($_[1]) and $_[0] ne $_[1]) ? $_[0] : undef;
+  }
+  END_PERL
+PARAMS_SOMEUTIL
+
 $fatpacked{"Parse/CPAN/Meta.pm"} = '#line '.(1+__LINE__).' "'.__FILE__."\"\n".<<'PARSE_CPAN_META';
   use 5.008001;use strict;use warnings;package Parse::CPAN::Meta;our$VERSION='2.150013';use Exporter;use Carp 'croak';our@ISA=qw/Exporter/;our@EXPORT_OK=qw/Load LoadFile/;sub load_file {my ($class,$filename)=@_;my$meta=_slurp($filename);if ($filename =~ /\.ya?ml$/){return$class->load_yaml_string($meta)}elsif ($filename =~ /\.json$/){return$class->load_json_string($meta)}else {$class->load_string($meta)}}sub load_string {my ($class,$string)=@_;if ($string =~ /^---/){return$class->load_yaml_string($string)}elsif ($string =~ /^\s*\{/){return$class->load_json_string($string)}else {return$class->load_yaml_string($string)}}sub load_yaml_string {my ($class,$string)=@_;my$backend=$class->yaml_backend();my$data=eval {no strict 'refs';&{"$backend\::Load"}($string)};croak $@ if $@;return$data || {}}sub load_json_string {my ($class,$string)=@_;require Encode;my$encoded=Encode::encode('UTF-8',$string,Encode::PERLQQ());my$data=eval {$class->json_decoder()->can('decode_json')->($encoded)};croak $@ if $@;return$data || {}}sub yaml_backend {if ($ENV{PERL_CORE}or not defined$ENV{PERL_YAML_BACKEND}){_can_load('CPAN::Meta::YAML',0.011)or croak "CPAN::Meta::YAML 0.011 is not available\n";return "CPAN::Meta::YAML"}else {my$backend=$ENV{PERL_YAML_BACKEND};_can_load($backend)or croak "Could not load PERL_YAML_BACKEND '$backend'\n";$backend->can("Load")or croak "PERL_YAML_BACKEND '$backend' does not implement Load()\n";return$backend}}sub json_decoder {if ($ENV{PERL_CORE}){_can_load('JSON::PP'=>2.27300)or croak "JSON::PP 2.27300 is not available\n";return 'JSON::PP'}if (my$decoder=$ENV{CPAN_META_JSON_DECODER}){_can_load($decoder)or croak "Could not load CPAN_META_JSON_DECODER '$decoder'\n";$decoder->can('decode_json')or croak "No decode_json sub provided by CPAN_META_JSON_DECODER '$decoder'\n";return$decoder}return $_[0]->json_backend}sub json_backend {if ($ENV{PERL_CORE}){_can_load('JSON::PP'=>2.27300)or croak "JSON::PP 2.27300 is not available\n";return 'JSON::PP'}if (my$backend=$ENV{CPAN_META_JSON_BACKEND}){_can_load($backend)or croak "Could not load CPAN_META_JSON_BACKEND '$backend'\n";$backend->can('new')or croak "No constructor provided by CPAN_META_JSON_BACKEND '$backend'\n";return$backend}if (!$ENV{PERL_JSON_BACKEND}or $ENV{PERL_JSON_BACKEND}eq 'JSON::PP'){_can_load('JSON::PP'=>2.27300)or croak "JSON::PP 2.27300 is not available\n";return 'JSON::PP'}else {_can_load('JSON'=>2.5)or croak "JSON 2.5 is required for " ."\$ENV{PERL_JSON_BACKEND} = '$ENV{PERL_JSON_BACKEND}'\n";return "JSON"}}sub _slurp {require Encode;open my$fh,"<:raw","$_[0]" or die "can't open $_[0] for reading: $!";my$content=do {local $/;<$fh>};$content=Encode::decode('UTF-8',$content,Encode::PERLQQ());return$content}sub _can_load {my ($module,$version)=@_;(my$file=$module)=~ s{::}{/}g;$file .= ".pm";return 1 if$INC{$file};return 0 if exists$INC{$file};eval {require$file;1}or return 0;if (defined$version){eval {$module->VERSION($version);1}or return 0}return 1}sub LoadFile ($) {return Load(_slurp(shift))}sub Load ($) {require CPAN::Meta::YAML;my$object=eval {CPAN::Meta::YAML::Load(shift)};croak $@ if $@;return$object}1;
 PARSE_CPAN_META

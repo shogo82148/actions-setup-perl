@@ -807,101 +807,101 @@ DISTRIBUTIONS
       strict 0
       version 0.87
       warnings 0
-  PPI-1.293
-    pathname: M/MI/MITHALDU/PPI-1.293.tar.gz
+  PPI-1.294
+    pathname: M/MI/MITHALDU/PPI-1.294.tar.gz
     provides:
-      PPI 1.293
-      PPI::Cache 1.293
-      PPI::Document 1.293
-      PPI::Document::File 1.293
-      PPI::Document::Fragment 1.293
-      PPI::Document::Normalized 1.293
-      PPI::Dumper 1.293
-      PPI::Element 1.293
-      PPI::Exception 1.293
-      PPI::Exception::ParserRejection 1.293
-      PPI::Find 1.293
-      PPI::Lexer 1.293
-      PPI::Node 1.293
-      PPI::Normal 1.293
-      PPI::Normal::Standard 1.293
-      PPI::Singletons 1.293
-      PPI::Statement 1.293
-      PPI::Statement::Break 1.293
-      PPI::Statement::Compound 1.293
-      PPI::Statement::Data 1.293
-      PPI::Statement::End 1.293
-      PPI::Statement::Expression 1.293
-      PPI::Statement::Given 1.293
-      PPI::Statement::Include 1.293
-      PPI::Statement::Include::Perl6 1.293
-      PPI::Statement::Null 1.293
-      PPI::Statement::Package 1.293
-      PPI::Statement::Scheduled 1.293
-      PPI::Statement::Sub 1.293
-      PPI::Statement::Unknown 1.293
-      PPI::Statement::UnmatchedBrace 1.293
-      PPI::Statement::Variable 1.293
-      PPI::Statement::When 1.293
-      PPI::Structure 1.293
-      PPI::Structure::Block 1.293
-      PPI::Structure::Condition 1.293
-      PPI::Structure::Constructor 1.293
-      PPI::Structure::For 1.293
-      PPI::Structure::Given 1.293
-      PPI::Structure::List 1.293
-      PPI::Structure::Signature 1.293
-      PPI::Structure::Subscript 1.293
-      PPI::Structure::Unknown 1.293
-      PPI::Structure::When 1.293
-      PPI::Token 1.293
-      PPI::Token::ArrayIndex 1.293
-      PPI::Token::Attribute 1.293
-      PPI::Token::BOM 1.293
-      PPI::Token::Cast 1.293
-      PPI::Token::Comment 1.293
-      PPI::Token::DashedWord 1.293
-      PPI::Token::Data 1.293
-      PPI::Token::End 1.293
-      PPI::Token::HereDoc 1.293
-      PPI::Token::Label 1.293
-      PPI::Token::Magic 1.293
-      PPI::Token::Number 1.293
-      PPI::Token::Number::Binary 1.293
-      PPI::Token::Number::Exp 1.293
-      PPI::Token::Number::Float 1.293
-      PPI::Token::Number::Hex 1.293
-      PPI::Token::Number::Octal 1.293
-      PPI::Token::Number::Version 1.293
-      PPI::Token::Operator 1.293
-      PPI::Token::Pod 1.293
-      PPI::Token::Prototype 1.293
-      PPI::Token::Quote 1.293
-      PPI::Token::Quote::Double 1.293
-      PPI::Token::Quote::Interpolate 1.293
-      PPI::Token::Quote::Literal 1.293
-      PPI::Token::Quote::Single 1.293
-      PPI::Token::QuoteLike 1.293
-      PPI::Token::QuoteLike::Backtick 1.293
-      PPI::Token::QuoteLike::Command 1.293
-      PPI::Token::QuoteLike::Readline 1.293
-      PPI::Token::QuoteLike::Regexp 1.293
-      PPI::Token::QuoteLike::Words 1.293
-      PPI::Token::Regexp 1.293
-      PPI::Token::Regexp::Match 1.293
-      PPI::Token::Regexp::Substitute 1.293
-      PPI::Token::Regexp::Transliterate 1.293
-      PPI::Token::Separator 1.293
-      PPI::Token::Structure 1.293
-      PPI::Token::Symbol 1.293
-      PPI::Token::Unknown 1.293
-      PPI::Token::Whitespace 1.293
-      PPI::Token::Word 1.293
-      PPI::Tokenizer 1.293
-      PPI::Transform 1.293
-      PPI::Transform::UpdateCopyright 1.293
-      PPI::Util 1.293
-      PPI::XSAccessor 1.293
+      PPI 1.294
+      PPI::Cache 1.294
+      PPI::Document 1.294
+      PPI::Document::File 1.294
+      PPI::Document::Fragment 1.294
+      PPI::Document::Normalized 1.294
+      PPI::Dumper 1.294
+      PPI::Element 1.294
+      PPI::Exception 1.294
+      PPI::Exception::ParserRejection 1.294
+      PPI::Find 1.294
+      PPI::Lexer 1.294
+      PPI::Node 1.294
+      PPI::Normal 1.294
+      PPI::Normal::Standard 1.294
+      PPI::Singletons 1.294
+      PPI::Statement 1.294
+      PPI::Statement::Break 1.294
+      PPI::Statement::Compound 1.294
+      PPI::Statement::Data 1.294
+      PPI::Statement::End 1.294
+      PPI::Statement::Expression 1.294
+      PPI::Statement::Given 1.294
+      PPI::Statement::Include 1.294
+      PPI::Statement::Include::Perl6 1.294
+      PPI::Statement::Null 1.294
+      PPI::Statement::Package 1.294
+      PPI::Statement::Scheduled 1.294
+      PPI::Statement::Sub 1.294
+      PPI::Statement::Unknown 1.294
+      PPI::Statement::UnmatchedBrace 1.294
+      PPI::Statement::Variable 1.294
+      PPI::Statement::When 1.294
+      PPI::Structure 1.294
+      PPI::Structure::Block 1.294
+      PPI::Structure::Condition 1.294
+      PPI::Structure::Constructor 1.294
+      PPI::Structure::For 1.294
+      PPI::Structure::Given 1.294
+      PPI::Structure::List 1.294
+      PPI::Structure::Signature 1.294
+      PPI::Structure::Subscript 1.294
+      PPI::Structure::Unknown 1.294
+      PPI::Structure::When 1.294
+      PPI::Token 1.294
+      PPI::Token::ArrayIndex 1.294
+      PPI::Token::Attribute 1.294
+      PPI::Token::BOM 1.294
+      PPI::Token::Cast 1.294
+      PPI::Token::Comment 1.294
+      PPI::Token::DashedWord 1.294
+      PPI::Token::Data 1.294
+      PPI::Token::End 1.294
+      PPI::Token::HereDoc 1.294
+      PPI::Token::Label 1.294
+      PPI::Token::Magic 1.294
+      PPI::Token::Number 1.294
+      PPI::Token::Number::Binary 1.294
+      PPI::Token::Number::Exp 1.294
+      PPI::Token::Number::Float 1.294
+      PPI::Token::Number::Hex 1.294
+      PPI::Token::Number::Octal 1.294
+      PPI::Token::Number::Version 1.294
+      PPI::Token::Operator 1.294
+      PPI::Token::Pod 1.294
+      PPI::Token::Prototype 1.294
+      PPI::Token::Quote 1.294
+      PPI::Token::Quote::Double 1.294
+      PPI::Token::Quote::Interpolate 1.294
+      PPI::Token::Quote::Literal 1.294
+      PPI::Token::Quote::Single 1.294
+      PPI::Token::QuoteLike 1.294
+      PPI::Token::QuoteLike::Backtick 1.294
+      PPI::Token::QuoteLike::Command 1.294
+      PPI::Token::QuoteLike::Readline 1.294
+      PPI::Token::QuoteLike::Regexp 1.294
+      PPI::Token::QuoteLike::Words 1.294
+      PPI::Token::Regexp 1.294
+      PPI::Token::Regexp::Match 1.294
+      PPI::Token::Regexp::Substitute 1.294
+      PPI::Token::Regexp::Transliterate 1.294
+      PPI::Token::Separator 1.294
+      PPI::Token::Structure 1.294
+      PPI::Token::Symbol 1.294
+      PPI::Token::Unknown 1.294
+      PPI::Token::Whitespace 1.294
+      PPI::Token::Word 1.294
+      PPI::Tokenizer 1.294
+      PPI::Transform 1.294
+      PPI::Transform::UpdateCopyright 1.294
+      PPI::Util 1.294
+      PPI::XSAccessor 1.294
     requirements:
       Carp 0
       Clone 0.30
@@ -911,7 +911,7 @@ DISTRIBUTIONS
       File::Path 0
       File::Spec 0.84
       List::Util 1.33
-      Params::Util 1.00
+      Params::SomeUtil 1.08
       Safe::Isa 0
       Scalar::Util 0
       Storable 2.17
@@ -931,22 +931,17 @@ DISTRIBUTIONS
       ExtUtils::MakeMaker 0
       Locale::Maketext::Simple 0
       Test::More 0
-  Params-Util-1.102
-    pathname: R/RE/REHSACK/Params-Util-1.102.tar.gz
+  Params-SomeUtil-1.12
+    pathname: P/PL/PLICEASE/Params-SomeUtil-1.12.tar.gz
     provides:
-      Params::Util 1.102
-      Params::Util::PP 1.102
+      Params::SomeUtil 1.12
     requirements:
-      Carp 0
-      ExtUtils::MakeMaker 0
-      File::Basename 0
-      File::Copy 0
-      File::Path 0
-      File::Spec 0
-      IPC::Cmd 0
+      ExtUtils::CBuilder 0.27
+      ExtUtils::MakeMaker 6.52
+      File::Spec 0.80
       Scalar::Util 1.18
-      XSLoader 0.22
-      parent 0
+      Test::More 0.87
+      perl 5.005030
   Parse-PMFile-0.48
     pathname: I/IS/ISHIGAKI/Parse-PMFile-0.48.tar.gz
     provides:
@@ -1480,13 +1475,6 @@ DISTRIBUTIONS
       Win32::ShellQuote 0.003001
     requirements:
       perl 5.006
-  XSLoader-0.24
-    pathname: S/SA/SAPER/XSLoader-0.24.tar.gz
-    provides:
-      XSLoader 0.24
-    requirements:
-      ExtUtils::MakeMaker 0
-      Test::More 0.47
   YAML-PP-v0.43.0
     pathname: T/TI/TINITA/YAML-PP-v0.43.0.tar.gz
     provides:

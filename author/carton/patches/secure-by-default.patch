@@ -96,14 +96,17 @@ Menlo part is the same as ../../cpanm/patches/secure-by-default.patch.
      # git URL has to end with .git when you need to use pin @ commit/tag/branch
  
      ($uri, my $commitish) = split /(?<=\.git)@/i, $uri, 2;
-@@ -2650,11 +2652,40 @@ sub DESTROY {
- 
+@@ -2669,14 +2671,42 @@ sub DESTROY {
+ # Returns true on success (including 304 Not Modified), false on failure
  sub mirror {
      my($self, $uri, $local) = @_;
 -    if ($uri =~ /^file:/) {
 -        $self->file_mirror($uri, $local);
 -    } else {
--        $self->{http}->mirror($uri, $local);
+-        my $res = $self->{http}->mirror($uri, $local);
+-        $self->mask_output( chat => "Fetching $uri failed: $res->{status} $res->{reason}\n" )
+-          unless $res->{success};
+-        $res->{success};
 +
 +    die( "mirror: Undefined URI\n" ) unless defined $uri && length $uri;
 +
@@ -116,6 +119,8 @@ Menlo part is the same as ../../cpanm/patches/secure-by-default.patch.
 +    $uri =~ s/^https:/http:/ if $self->{use_http};
 +
 +    my $reply = $self->{http}->mirror($uri, $local);
++    $self->mask_output( chat => "Fetching $uri failed: $reply->{status} $reply->{reason}\n" )
++      unless $reply->{success};
 +
 +    if ( $uri =~ /^https:/ && ref $reply
 +        && $reply->{status} && $reply->{status} == 599
@@ -137,11 +142,11 @@ Menlo part is the same as ../../cpanm/patches/secure-by-default.patch.
 +        }
 +    }
 +
-+    return $reply;
++    return $reply->{success};
  }
  
  sub untar    { $_[0]->{_backends}{untar}->(@_) };
-@@ -2698,14 +2729,16 @@ sub configure_http {
+@@ -2728,14 +2758,16 @@ sub configure_http {
  
      require HTTP::Tinyish;
  
@@ -161,7 +166,7 @@ Menlo part is the same as ../../cpanm/patches/secure-by-default.patch.
  
      my $backend;
      for my $try (map "HTTP::Tinyish::$_", @try) {
-@@ -2721,7 +2754,14 @@ sub configure_http {
+@@ -2751,7 +2783,14 @@ sub configure_http {
          }
      }
  

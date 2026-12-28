@@ -48,7 +48,7 @@
  
      my $pid = fork;
      if ($pid) {
-@@ -2362,7 +2384,7 @@
+@@ -2346,7 +2368,7 @@
  
      require JSON::PP;
      open my $fh, ">", "blib/meta/install.json" or die $!;

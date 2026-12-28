@@ -6,7 +6,7 @@ Additional TLS hardening on top of secure-by-default.patch.
 
 --- Menlo/CLI/Compat.pm
 +++ Menlo/CLI/Compat.pm
-@@ -2694,7 +2694,7 @@
+@@ -2697,7 +2697,7 @@
              $invalid_cert = 1 if $reply->{content} =~ m{Can't connect.+?:443}mi;
          }
          if ( $invalid_cert ) {
@@ -15,7 +15,7 @@ Additional TLS hardening on top of secure-by-default.patch.
  TLS issue found while fetching $uri:\n
  $reply->{content}\n
  Please verify your certificates or force an HTTP-only request/mirror
-@@ -2933,7 +2933,7 @@
+@@ -2944,7 +2944,7 @@
  
  sub mask_uri_passwords {
      my($self, @strings) = @_;

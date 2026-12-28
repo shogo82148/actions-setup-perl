@@ -1,26 +1,37 @@
 Additional TLS hardening on top of secure-by-default.patch.
-- mask credentials in mirror URLs in the TLS error message (including an empty user name)
+- mask credentials in mirror URLs in the TLS error message (including an empty user name), and mask user information without a password, such as access tokens
+- detect certificate errors by the error message, not by the port number, and detect host name mismatches
 - verify certificates in the MetaCPAN and MetaDB index clients
 - LWP backend: always verify the hostname when verify_SSL is set; without ssl_opts (LWP < 6.00), do not use LWP for HTTPS, and with verify_SSL do not follow redirects to HTTPS either
 - LWP and Curl backends: reject redirects from HTTPS to plain HTTP when verify_SSL is set
 
 --- Menlo/CLI/Compat.pm
 +++ Menlo/CLI/Compat.pm
-@@ -2716,7 +2716,7 @@
-             $invalid_cert = 1 if $reply->{content} =~ m{Can't connect.+?:443}mi;
-         }
-         if ( $invalid_cert ) {
+@@ -2712,14 +2712,9 @@
+         && $reply->{status} && $reply->{status} == 599
+         && $reply->{content}
+     ) {
+-        my $invalid_cert;
+-        if ( ref($self->{http}) =~ m{(?:Curl|HTTPTiny|Wget)} ) {
+-            $invalid_cert = 1 if $reply->{content} =~ m{certificate}mi;
+-        } elsif ( ref($self->{http}) =~ m{LWP} ) {
+-            $invalid_cert = 1 if $reply->{content} =~ m{Can't connect.+?:443}mi;
+-        }
+-        if ( $invalid_cert ) {
 -            die <<"DIE";
++        # LWP and HTTP::Tiny report a host name mismatch without the word "certificate"
++        if ( $reply->{content} =~ m{certificate|hostname verification|verify hostnames}i ) {
 +            die $self->mask_uri_passwords(<<"DIE");
  TLS issue found while fetching $uri:\n
  $reply->{content}\n
  Please verify your certificates or force an HTTP-only request/mirror
-@@ -2955,7 +2955,7 @@
+@@ -2966,7 +2961,8 @@
  
  sub mask_uri_passwords {
      my($self, @strings) = @_;
 -    s{ (https?://) ([^:/]+) : [^@/]+ @ }{$1$2:********@}gx for @strings;
 +    s{ (https?://) ([^:/]*) : [^@/]+ @ }{$1$2:********@}gx for @strings;
++    s{ (https?://) [^:@/\s]+ @ }{$1********@}gx for @strings; # token only
      return @strings;
  }
  

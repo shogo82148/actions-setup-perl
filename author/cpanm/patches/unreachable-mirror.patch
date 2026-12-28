@@ -1,0 +1,32 @@
+Report index fetch failures without aborting or exposing mirror credentials.
+Since Menlo::Legacy 1.9023, mirror() returns false on failure, so Menlo::Index::Mirror dies when it fails to fetch the index.
+- mask credentials in the error message, and omit the cache path, which is derived from the mirror URL
+- continue to the next mirror when the index of a mirror can't be fetched. other errors, such as TLS issues, are still fatal
+
+--- Menlo/CLI/Compat.pm
++++ Menlo/CLI/Compat.pm
+@@ -533,7 +533,12 @@
+     MIRROR: for my $mirror (@{ $self->{mirrors} }) {
+         $self->mask_output( chat => "Searching $module on mirror $mirror ...\n" );
+ 
+-        my $pkg = $self->search_mirror_index($mirror, $module, $version);
++        my $pkg = eval { $self->search_mirror_index($mirror, $module, $version) };
++        if (my $e = $@) {
++            # try the next mirror if the index is unavailable
++            die $e unless $e =~ /^Cannot fetch /;
++            $self->mask_output( diag_fail => $e );
++        }
+         return $pkg if $pkg;
+ 
+         $self->mask_output( diag_fail => "Finding $module ($version) on mirror $mirror failed." );
+--- Menlo/Index/Mirror.pm
++++ Menlo/Index/Mirror.pm
+@@ -22,7 +22,7 @@
+           unless $HAS_IO_UNCOMPRESS_GUNZIP;
+         my $local = File::Spec->catfile( $self->cache, File::Basename::basename($file) );
+         $self->fetcher->($remote, $local)
+-          or Carp::croak( "Cannot fetch $remote to $local");
++          or die "Cannot fetch $remote\n"; # the caller masks the credentials
+         if ($HAS_IO_UNCOMPRESS_GUNZIP) {
+             ( my $uncompressed = $local ) =~ s/\.gz$//;
+             IO::Uncompress::Gunzip::gunzip( $local, $uncompressed )

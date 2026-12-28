@@ -21,17 +21,12 @@ Since Menlo::Legacy 1.9023, mirror() returns false on failure, so Menlo::Index::
          $self->mask_output( diag_fail => "Finding $module ($version) on mirror $mirror failed." );
 --- Menlo/Index/Mirror.pm
 +++ Menlo/Index/Mirror.pm
-@@ -21,8 +21,11 @@
-         $remote =~ s/\.gz$//
+@@ -22,7 +22,7 @@
            unless $HAS_IO_UNCOMPRESS_GUNZIP;
          my $local = File::Spec->catfile( $self->cache, File::Basename::basename($file) );
--        $self->fetcher->($remote, $local)
+         $self->fetcher->($remote, $local)
 -          or Carp::croak( "Cannot fetch $remote to $local");
-+        unless ($self->fetcher->($remote, $local)) {
-+            # $local is derived from the mirror URL, so it may contain the password too
-+            ( my $masked = "$remote" ) =~ s{ (https?://) ([^:/]*) : [^@/]+ @ }{$1$2:********@}gx;
-+            die "Cannot fetch $masked\n";
-+        }
++          or die "Cannot fetch $remote\n"; # the caller masks the credentials
          if ($HAS_IO_UNCOMPRESS_GUNZIP) {
              ( my $uncompressed = $local ) =~ s/\.gz$//;
              IO::Uncompress::Gunzip::gunzip( $local, $uncompressed )

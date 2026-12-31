@@ -305,10 +305,10 @@ DISTRIBUTIONS
       perl 5.006
       strict 0
       warnings 0
-  HTTP-Tinyish-0.21
-    pathname: M/MI/MIYAGAWA/HTTP-Tinyish-0.21.tar.gz
+  HTTP-Tinyish-0.22
+    pathname: M/MI/MIYAGAWA/HTTP-Tinyish-0.22.tar.gz
     provides:
-      HTTP::Tinyish 0.21
+      HTTP::Tinyish 0.22
       HTTP::Tinyish::Base undef
       HTTP::Tinyish::Curl undef
       HTTP::Tinyish::HTTPTiny undef
@@ -345,10 +345,10 @@ DISTRIBUTIONS
     requirements:
       ExtUtils::MakeMaker 0
       perl 5.006
-  Module-Build-Tiny-0.053
-    pathname: L/LE/LEONT/Module-Build-Tiny-0.053.tar.gz
+  Module-Build-Tiny-0.054
+    pathname: L/LE/LEONT/Module-Build-Tiny-0.054.tar.gz
     provides:
-      Module::Build::Tiny 0.053
+      Module::Build::Tiny 0.054
     requirements:
       CPAN::Meta 0
       DynaLoader 0

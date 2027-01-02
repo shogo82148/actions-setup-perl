@@ -355,10 +355,10 @@ DISTRIBUTIONS
       File::Spec 0.8
       Pod::Man 0
       perl 5.006
-  ExtUtils-MakeMaker-CPANfile-0.12
-    pathname: I/IS/ISHIGAKI/ExtUtils-MakeMaker-CPANfile-0.12.tar.gz
+  ExtUtils-MakeMaker-CPANfile-0.13
+    pathname: I/IS/ISHIGAKI/ExtUtils-MakeMaker-CPANfile-0.13.tar.gz
     provides:
-      ExtUtils::MakeMaker::CPANfile 0.12
+      ExtUtils::MakeMaker::CPANfile 0.13
     requirements:
       CPAN::Meta::Converter 2.141170
       Cwd 0
@@ -623,12 +623,12 @@ DISTRIBUTIONS
       ExtUtils::MakeMaker 0
       Scalar::Util 1.08
       Test::More 0.88
-  JSON-PP-4.19
-    pathname: I/IS/ISHIGAKI/JSON-PP-4.19.tar.gz
+  JSON-PP-4.20
+    pathname: I/IS/ISHIGAKI/JSON-PP-4.20.tar.gz
     provides:
-      JSON::PP 4.19
-      JSON::PP::Boolean 4.19
-      JSON::PP::IncrParser 4.19
+      JSON::PP 4.20
+      JSON::PP::Boolean 4.20
+      JSON::PP::IncrParser 4.20
     requirements:
       ExtUtils::MakeMaker 0
       Scalar::Util 1.08
@@ -941,7 +941,7 @@ DISTRIBUTIONS
     requirements:
       Dumpvalue 0
       ExtUtils::MakeMaker 0
-      ExtUtils::MakeMaker::CPANfile 0.12
+      ExtUtils::MakeMaker::CPANfile 0.09
       File::Spec 0
       JSON::PP 2.00
       Safe 0
